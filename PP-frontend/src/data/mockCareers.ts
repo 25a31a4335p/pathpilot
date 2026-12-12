@@ -1,0 +1,178 @@
+import type { CareerPathway } from '@/types';
+
+export const MOCK_CAREER_PATHWAYS: CareerPathway[] = [
+  {
+    id: 'path-001',
+    title: 'Renewable Energy & Solar Microgrid Specialist',
+    sector: 'Renewable Energy & Climate',
+    description:
+      'Design, commission, and maintain decentralized solar PV and battery microgrids across industrial parks and rural feeders.',
+    targetModes: ['skilled_worker', 'job_seeker', 'student', 'entrepreneur'],
+    entryQualification: 'iti_diploma',
+    typicalSalaryRangeINR: '₹2.8L – ₹7.5L / year (Indicative)',
+    demandOutlook: 'High Growth',
+    coreSkills: [
+      'Solar PV Installation',
+      'Electrical Maintenance',
+      'Quality Control (QA/QC)',
+      'CAD / AutoCAD',
+      'Project Coordination',
+    ],
+    stages: [
+      { stage: 'Stage 1: Field Technician', duration: '0–2 yrs', focus: 'Wiring, inverter checks, earthing & safety SOPs' },
+      { stage: 'Stage 2: Site Commissioning Lead', duration: '2–5 yrs', focus: 'Load balancing, battery diagnostics, team QA' },
+      { stage: 'Stage 3: Cluster O&M Manager / EPC Founder', duration: '5+ yrs', focus: 'Vendor bids, SLA compliance & micro-utility scale' },
+    ],
+    nextSteps: [
+      'Complete an NSQF-aligned Solar PV Installer practical track',
+      'Target apprenticeship or commissioning technician roles in RJ, GJ, or TN',
+      'Build spreadsheet telemetry tracking skills for site reporting',
+    ],
+    isDemoData: true,
+  },
+  {
+    id: 'path-002',
+    title: 'Public Systems & Healthcare Data Analyst',
+    sector: 'Healthcare & Allied Sciences',
+    description:
+      'Bridge district operations and policy decisions by auditing field health data, building MIS dashboards, and tracking program KPIs.',
+    targetModes: ['job_seeker', 'employee', 'student', 'career_returner'],
+    entryQualification: 'graduate',
+    typicalSalaryRangeINR: '₹4.5L – ₹12.0L / year (Indicative)',
+    demandOutlook: 'Steady Demand',
+    coreSkills: [
+      'Data Analysis',
+      'Excel & MIS Reporting',
+      'Public Policy Research',
+      'Python',
+      'Clinical Documentation',
+    ],
+    stages: [
+      { stage: 'Stage 1: District MIS Coordinator', duration: '0–2 yrs', focus: 'Data cleaning, monthly HMIS reports, facility audits' },
+      { stage: 'Stage 2: Program Data Analyst', duration: '2–5 yrs', focus: 'Cohort analytics, Python automation, state briefings' },
+      { stage: 'Stage 3: Public Health Monitoring Lead', duration: '5+ yrs', focus: 'Evaluation design, multi-district governance advisory' },
+    ],
+    nextSteps: [
+      'Practice clean Excel/SQL reporting on public health indicator templates',
+      'Pair quantitative skills with domain terminology in primary care',
+      'Apply to state health resource cells or civic consulting contracts',
+    ],
+    isDemoData: true,
+  },
+  {
+    id: 'path-003',
+    title: 'Supply Chain & Cold-Chain Operations Lead',
+    sector: 'Logistics & Supply Chain',
+    description:
+      'Manage regional warehousing, temperature-controlled agri/pharma transit, and vendor SLA compliance across India.',
+    targetModes: ['career_returner', 'employee', 'job_seeker', 'entrepreneur'],
+    entryQualification: 'graduate',
+    typicalSalaryRangeINR: '₹4.0L – ₹11.5L / year (Indicative)',
+    demandOutlook: 'High Growth',
+    coreSkills: [
+      'Supply Chain Operations',
+      'Excel & MIS Reporting',
+      'Project Coordination',
+      'Quality Control (QA/QC)',
+      'Customer Operations',
+    ],
+    stages: [
+      { stage: 'Stage 1: Operations / Returnship Associate', duration: '0–2 yrs', focus: 'Dispatch scheduling, ERP logging, cold-room checks' },
+      { stage: 'Stage 2: Hub Planner', duration: '2–5 yrs', focus: 'Route optimization, vendor SLA audits, shrinkage control' },
+      { stage: 'Stage 3: Regional Logistics Head', duration: '5+ yrs', focus: 'Network design, fleet economics, compliance leadership' },
+    ],
+    nextSteps: [
+      'Refresh ERP inventory & spreadsheet pivot workflows',
+      'Target structured returnship cohorts or regional hub coordinator roles',
+      'Earn a recognized Supply Chain & Cold-Chain QA credential',
+    ],
+    isDemoData: true,
+  },
+  {
+    id: 'path-004',
+    title: 'Independent MSME Compliance & Financial Advisor',
+    sector: 'BFSI & FinTech',
+    description:
+      'Help small manufacturers, traders, and startups manage GST filings, working capital hygiene, and formal credit readiness.',
+    targetModes: ['freelancer', 'entrepreneur', 'career_returner', 'employee'],
+    entryQualification: 'graduate',
+    typicalSalaryRangeINR: '₹4.2L – ₹14.0L / year (Indicative)',
+    demandOutlook: 'Steady Demand',
+    coreSkills: [
+      'GST & Bookkeeping',
+      'Financial Literacy',
+      'Excel & MIS Reporting',
+      'Customer Operations',
+      'Technical Writing',
+    ],
+    stages: [
+      { stage: 'Stage 1: Compliance Associate', duration: '0–2 yrs', focus: 'Monthly GSTR filings, invoice reconciliation, Udyam setup' },
+      { stage: 'Stage 2: Fractional MSME Advisor', duration: '2–5 yrs', focus: 'Retainer portfolio, cash-flow forecasting, bank DPRs' },
+      { stage: 'Stage 3: Boutique Practice Founder', duration: '5+ yrs', focus: 'Multi-city advisory team & automated bookkeeping workflows' },
+    ],
+    nextSteps: [
+      'Standardize a monthly MSME compliance & reconciliation checklist',
+      'Explore freelance retainer listings and MSME credit support schemes',
+      'Publish clear sample cash-flow templates for local business owners',
+    ],
+    isDemoData: true,
+  },
+  {
+    id: 'path-005',
+    title: 'Precision Manufacturing & Industrial Automation Engineer',
+    sector: 'Manufacturing & Engineering',
+    description:
+      'Combine shop-floor CNC/mechatronics expertise with digital quality systems across automotive, EV, and electronics clusters.',
+    targetModes: ['student', 'skilled_worker', 'job_seeker', 'employee'],
+    entryQualification: 'iti_diploma',
+    typicalSalaryRangeINR: '₹3.2L – ₹9.5L / year (Indicative)',
+    demandOutlook: 'High Growth',
+    coreSkills: [
+      'CNC Operation',
+      'CAD / AutoCAD',
+      'Quality Control (QA/QC)',
+      'Electrical Maintenance',
+      'Data Analysis',
+    ],
+    stages: [
+      { stage: 'Stage 1: Apprentice / Graduate Trainee', duration: '0–2 yrs', focus: 'GD&T blueprints, tooling offsets, first-article checks' },
+      { stage: 'Stage 2: Line Automation Specialist', duration: '2–5 yrs', focus: 'PLC diagnostics, cycle-time reduction, SPC quality' },
+      { stage: 'Stage 3: Plant Production Lead', duration: '5+ yrs', focus: 'ISO audit readiness, lean factory layout, capex planning' },
+    ],
+    nextSteps: [
+      'Strengthen GD&T drawing interpretation and AutoCAD fundamentals',
+      'Apply for EV battery QA apprenticeships or graduate trainee cohorts',
+      'Document measurable defect-reduction outcomes in your resume',
+    ],
+    isDemoData: true,
+  },
+  {
+    id: 'path-006',
+    title: 'Civic Tech & Accessible Digital Product Builder',
+    sector: 'Software & Digital Systems',
+    description:
+      'Design and engineer resilient, multilingual web applications for public utilities, education, and citizen service delivery.',
+    targetModes: ['student', 'job_seeker', 'freelancer', 'career_returner'],
+    entryQualification: '12th_pass',
+    typicalSalaryRangeINR: '₹4.0L – ₹16.0L / year (Indicative)',
+    demandOutlook: 'Emerging',
+    coreSkills: [
+      'TypeScript & React',
+      'Technical Writing',
+      'Data Analysis',
+      'Project Coordination',
+      'Regional Outreach',
+    ],
+    stages: [
+      { stage: 'Stage 1: Frontend / Civic Intern', duration: '0–1.5 yrs', focus: 'Accessible forms, responsive UI, clean state architecture' },
+      { stage: 'Stage 2: Product Engineer', duration: '1.5–4 yrs', focus: 'API integrations, offline resilience, multilingual UX' },
+      { stage: 'Stage 3: Civic Systems Architect', duration: '4+ yrs', focus: 'Open-standards interoperability & large-scale reliability' },
+    ],
+    nextSteps: [
+      'Build a portfolio project demonstrating keyboard accessibility and clear form validation',
+      'Target civic-tech internships or remote product engineering roles',
+      'Pair TypeScript fluency with clear technical documentation',
+    ],
+    isDemoData: true,
+  },
+];

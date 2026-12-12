@@ -1,0 +1,806 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserMode {
+  student
+  job_seeker
+  employee
+  freelancer
+  skilled_worker
+  citizen
+  entrepreneur
+  career_returner
+}
+
+enum AccountRole {
+  user
+  admin
+}
+
+enum AccountStatus {
+  active
+  suspended
+}
+
+enum QualificationLevel {
+  tenth_pass @map("10th_pass")
+  twelfth_pass @map("12th_pass")
+  iti_diploma
+  graduate
+  postgraduate
+  doctorate
+  vocational_certified
+}
+
+enum OpportunityCategory {
+  full_time
+  part_time
+  internship
+  apprenticeship
+  govt_recruitment
+  psu
+  freelance
+  gig
+  contract
+  remote
+  graduate_trainee
+  returnship
+}
+
+enum WorkMode {
+  onsite
+  hybrid
+  remote
+  field
+}
+
+enum VerificationStatus {
+  demo_sample
+  source_linked
+  pending_review
+  flagged
+}
+
+enum SourceType {
+  demo_public_portal
+  demo_employer
+  demo_skill_council
+  demo_civic_board
+}
+
+enum OpportunityStatus {
+  active
+  archived
+  draft
+}
+
+enum ApplicationStatus {
+  saved
+  preparing
+  applied
+  shortlisted
+  interview_scheduled
+  offer_received
+  closed
+}
+
+enum CertificationStatus {
+  completed
+  in_progress
+  planned
+}
+
+enum SchemeKind {
+  govt_scheme
+  scholarship
+  skill_program
+  training_initiative
+  entrepreneurship_support
+}
+
+enum SchemeLevel {
+  Central
+  State
+}
+
+enum NotificationCategory {
+  deadline
+  eligibility
+  scheme
+  system
+  application
+}
+
+enum ReportResolutionStatus {
+  open
+  resolved_removed
+  dismissed
+}
+
+model User {
+  id                  String                @id @default(cuid())
+  email               String                @unique
+  role                AccountRole           @default(user)
+  status              AccountStatus         @default(active)
+  activeMode          UserMode              @default(job_seeker)
+  onboardingCompleted Boolean               @default(false)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  credential          UserCredential?
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  roleAssignments     UserRoleAssignment[]
+  profile             Profile?
+  applications        Application[]
+  learningEnrollments LearningEnrollment[]
+  careerRecommendations CareerRecommendation[]
+  skillGapAssessments SkillGapAssessment[]
+  notifications       Notification[]
+  settings            UserSettings?
+  consentRecords      ConsentRecord[]
+  resumeFiles         ResumeFile[]
+  reportedListings    ReportedListing[]     @relation("ReportedByUser")
+  verificationReviews VerificationRecord[]  @relation("ReviewedByUser")
+  auditLogs           AuditLog[]            @relation("AuditActor")
+
+  @@index([role, status])
+  @@index([activeMode])
+}
+
+model UserCredential {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  passwordHash String
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  familyId   String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, familyId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Role {
+  id          String               @id @default(cuid())
+  name        String               @unique
+  description String?
+  permissions RolePermission[]
+  assignments UserRoleAssignment[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserRoleAssignment {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model IndianState {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  code      String     @unique
+  isUt      Boolean    @default(false)
+  districts District[]
+}
+
+model District {
+  id      String      @id @default(cuid())
+  stateId String
+  name    String
+  state   IndianState @relation(fields: [stateId], references: [id], onDelete: Cascade)
+  cities  City[]
+
+  @@unique([stateId, name])
+  @@index([name])
+}
+
+model City {
+  id         String   @id @default(cuid())
+  districtId String
+  name       String
+  district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+
+  @@unique([districtId, name])
+  @@index([name])
+}
+
+model Sector {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  slug          String        @unique
+  description   String?
+  displayOrder  Int           @default(0)
+  subSectors    SubSector[]
+  jobRoles      JobRole[]
+  opportunities Opportunity[]
+  organizations Organization[]
+}
+
+model SubSector {
+  id          String    @id @default(cuid())
+  sectorId    String
+  name        String
+  slug        String
+  description String?
+  sector      Sector    @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  jobRoles    JobRole[]
+
+  @@unique([sectorId, name])
+  @@index([slug])
+}
+
+model Skill {
+  id               String                     @id @default(cuid())
+  name             String                     @unique
+  slug             String                     @unique
+  category         String?
+  userSkills       UserSkill[]
+  opportunityLinks OpportunityRequiredSkill[]
+  jobRoleLinks     JobRoleSkill[]
+}
+
+model JobRole {
+  id                        String         @id @default(cuid())
+  standardTitle             String         @unique
+  slug                      String         @unique
+  alternativeTitles         String[]
+  sectorId                  String?
+  sectorName                String
+  subSectorId               String?
+  subSectorName             String
+  jobFamily                 String
+  description               String
+  responsibilities          String[]
+  technicalSkills           String[]
+  softSkills                String[]
+  educationalQualifications String[]
+  degreeDiplomaPathways     String[]
+  certificationsLicences    String[]
+  entryRequirements         String
+  experienceLevel           String
+  experienceMinYears        Int            @default(0)
+  experienceMaxYears        Int?
+  careerProgression         String[]
+  relatedRoleSlugs          String[]
+  employmentTypes           String[]
+  workEnvironments          String[]
+  searchKeywords            String[]
+  learningTopics            String[]
+  recommendedModes          UserMode[]
+  isDemoData                Boolean        @default(true)
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+
+  sector        Sector?        @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  subSector     SubSector?     @relation(fields: [subSectorId], references: [id], onDelete: SetNull)
+  skillLinks    JobRoleSkill[]
+  opportunities Opportunity[]
+
+  @@index([sectorName, subSectorName])
+  @@index([experienceLevel])
+}
+
+model JobRoleSkill {
+  jobRoleId   String
+  skillId     String
+  isTechnical Boolean @default(true)
+
+  jobRole JobRole @relation(fields: [jobRoleId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobRoleId, skillId])
+}
+
+model Profile {
+  id                   String             @id @default(cuid())
+  userId               String             @unique
+  fullName             String
+  phone                String?
+  headline             String
+  highestQualification QualificationLevel @default(graduate)
+  yearsOfExperience    Int                @default(0)
+  careerBreakYears     Int?               @default(0)
+  state                String
+  district             String
+  city                 String
+  preferredLocations   String[]
+  preferredSectors     String[]
+  languages            String[]
+  resumeSummary        String?
+  activeResumeId       String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  education      Education[]
+  experience     Experience[]
+  certifications Certification[]
+  skills         UserSkill[]
+
+  @@index([state, district])
+}
+
+model UserSkill {
+  profileId String
+  skillId   String
+  level     String?
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, skillId])
+}
+
+model Education {
+  id             String             @id @default(cuid())
+  profileId      String
+  level          QualificationLevel
+  degreeOrCourse String
+  institution    String
+  fieldOfStudy   String
+  completionYear String
+  scoreOrGrade   String?
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Experience {
+  id           String  @id @default(cuid())
+  profileId    String
+  title        String
+  organization String
+  sector       String
+  startYear    String
+  endYear      String
+  isCurrent    Boolean @default(false)
+  summary      String
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Certification {
+  id             String              @id @default(cuid())
+  profileId      String
+  name           String
+  issuer         String
+  credentialYear String
+  status         CertificationStatus @default(completed)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model ResumeFile {
+  id           String   @id @default(cuid())
+  userId       String
+  originalName String
+  storageKey   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  uploadedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Organization {
+  id               String        @id @default(cuid())
+  name             String        @unique
+  slug             String?       @unique
+  sectorId         String?
+  sectorName       String
+  state            String
+  headquartersCity String?
+  orgType          String
+  companySize      String        @default("Medium (50-249)")
+  description      String?
+  websiteUrl       String?
+  verificationTier String        @default("pending")
+  isDemoData       Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  sector        Sector?       @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  opportunities Opportunity[]
+}
+
+model DataSource {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  domain        String
+  feedType      String
+  cadence       String
+  lastCheckedAt DateTime      @default(now())
+  trustScore    Int           @default(80)
+  status        String        @default("active")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  opportunities Opportunity[]
+}
+
+model Opportunity {
+  id                        String              @id @default(cuid())
+  title                     String
+  organizationId            String?
+  organizationName          String
+  organizationType          String?
+  employerSize              String?
+  sectorId                  String?
+  sectorName                String
+  subSectorName             String?
+  jobRoleId                 String?
+  jobRoleTitle              String?
+  sourceId                  String?
+  sourceName                String
+  sourceType                SourceType          @default(demo_employer)
+  sourceUrl                 String?
+  externalApplyUrl          String?
+  category                  OpportunityCategory
+  workMode                  WorkMode
+  compensationLabel         String
+  minCompensationMonthlyINR Int                 @default(0)
+  maxCompensationMonthlyINR Int                 @default(0)
+  deadline                  DateTime
+  publishedAt               DateTime            @default(now())
+  lastVerifiedAt            DateTime?
+  summary                   String
+  responsibilities          String[]
+  preferredSkills           String[]
+  targetModes               UserMode[]
+  verificationStatus        VerificationStatus  @default(demo_sample)
+  isDemoData                Boolean             @default(true)
+  status                    OpportunityStatus   @default(active)
+  contentHash               String?             @unique
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
+
+  organization        Organization?              @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  sector              Sector?                    @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  jobRole             JobRole?                   @relation(fields: [jobRoleId], references: [id], onDelete: SetNull)
+  source              DataSource?                @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  eligibility         OpportunityEligibility?
+  requiredSkills      OpportunityRequiredSkill[]
+  locations           OpportunityLocation[]
+  applications        Application[]
+  verificationRecords VerificationRecord[]
+  reports             ReportedListing[]
+
+  @@index([category, status])
+  @@index([sectorName, status])
+  @@index([deadline])
+}
+
+model OpportunityEligibility {
+  id                 String             @id @default(cuid())
+  opportunityId      String             @unique
+  minQualification   QualificationLevel
+  minExperienceYears Int                @default(0)
+  maxExperienceYears Int?
+  allowedStates      String[]
+  ageRange           String?
+  mandatoryCriteria  String[]
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+}
+
+model OpportunityRequiredSkill {
+  opportunityId String
+  skillId       String
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  skill       Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([opportunityId, skillId])
+}
+
+model OpportunityLocation {
+  id            String  @id @default(cuid())
+  opportunityId String
+  state         String
+  district      String
+  city          String
+  isPrimary     Boolean @default(true)
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([state, district, city])
+  @@index([opportunityId])
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  userId        String
+  opportunityId String
+  status        ApplicationStatus @default(saved)
+  reminderDate  DateTime?
+  reminderText  String?
+  appliedAt     DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  notes       ApplicationNote[]
+
+  @@unique([userId, opportunityId])
+  @@index([userId, status])
+}
+
+model ApplicationNote {
+  id            String   @id @default(cuid())
+  applicationId String
+  content       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model CareerPathway {
+  id                    String                 @id @default(cuid())
+  title                 String                 @unique
+  sector                String
+  description           String
+  targetModes           UserMode[]
+  entryQualification    QualificationLevel
+  typicalSalaryRangeINR String
+  demandOutlook         String
+  coreSkills            String[]
+  stagesJson            Json
+  nextSteps             String[]
+  isDemoData            Boolean                @default(true)
+  recommendations       CareerRecommendation[]
+  skillGaps             SkillGapAssessment[]
+}
+
+model CareerRecommendation {
+  id            String   @id @default(cuid())
+  userId        String
+  pathwayId     String
+  eligible      Boolean
+  relevancePct  Int
+  rationale     String
+  generatedAt   DateTime @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathway CareerPathway @relation(fields: [pathwayId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pathwayId])
+}
+
+model SkillGapAssessment {
+  id            String   @id @default(cuid())
+  userId        String
+  pathwayId     String
+  matchedSkills String[]
+  missingSkills String[]
+  assessedAt    DateTime @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathway CareerPathway @relation(fields: [pathwayId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pathwayId])
+}
+
+model LearningResource {
+  id                  String               @id @default(cuid())
+  title               String               @unique
+  provider            String
+  skillCategory       String
+  sector              String
+  level               String
+  durationLabel       String
+  format              String
+  costType            String
+  skillsCovered       String[]
+  certificateIncluded Boolean              @default(true)
+  hostingType         String               @default("External Platform")
+  externalUrl         String?
+  targetModes         UserMode[]
+  isDemoData          Boolean              @default(true)
+  enrollments         LearningEnrollment[]
+}
+
+model LearningEnrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  resourceId  String
+  progressPct Int              @default(0)
+  enrolledAt  DateTime         @default(now())
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource LearningResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, resourceId])
+}
+
+model GovernmentScheme {
+  id                 String             @id @default(cuid())
+  title              String             @unique
+  kind               SchemeKind
+  ministryOrBody     String
+  level              SchemeLevel
+  stateCoverage      String
+  targetModes        UserMode[]
+  minQualification   QualificationLevel
+  eligibilitySummary   String[]
+  benefitsSummary      String
+  requiredDocuments    String[]
+  applicationProcedure String[]
+  deadline             DateTime
+  sourcePortalLabel    String
+  officialSourceUrl    String?
+  verificationStatus   VerificationStatus @default(demo_sample)
+  isDemoData           Boolean            @default(true)
+}
+
+model Scholarship {
+  id                String             @id @default(cuid())
+  title             String             @unique
+  providerBody      String
+  level             SchemeLevel
+  stateCoverage     String
+  minQualification  QualificationLevel
+  awardSummary      String
+  deadline          DateTime
+  sourcePortalLabel String
+  isDemoData        Boolean            @default(true)
+}
+
+model VerificationRecord {
+  id            String             @id @default(cuid())
+  opportunityId String
+  submittedBy   String
+  status        VerificationStatus @default(pending_review)
+  reviewerNote  String?
+  reviewedById  String?
+  submittedAt   DateTime           @default(now())
+  reviewedAt    DateTime?
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  reviewedBy  User?       @relation("ReviewedByUser", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model ReportedListing {
+  id               String                 @id @default(cuid())
+  opportunityId    String
+  reason           String
+  details          String
+  reportedById     String?
+  reportedByEmail  String
+  resolutionStatus ReportResolutionStatus @default(open)
+  reportedAt       DateTime               @default(now())
+  resolvedAt       DateTime?
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  reportedBy  User?       @relation("ReportedByUser", fields: [reportedById], references: [id], onDelete: SetNull)
+
+  @@index([resolutionStatus])
+}
+
+model Notification {
+  id          String               @id @default(cuid())
+  userId      String
+  title       String
+  body        String
+  category    NotificationCategory @default(system)
+  read        Boolean              @default(false)
+  actionRoute String?
+  createdAt   DateTime             @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+}
+
+model UserSettings {
+  id                       String  @id @default(cuid())
+  userId                   String  @unique
+  largeText                Boolean @default(false)
+  highContrast             Boolean @default(false)
+  reducedMotion            Boolean @default(false)
+  preferredLanguage        String  @default("en")
+  profileDiscoverable      Boolean @default(true)
+  showSavedActivity        Boolean @default(true)
+  allowModeRecommendations Boolean @default(true)
+  deadlineReminders        Boolean @default(true)
+  eligibilityAlerts        Boolean @default(true)
+  schemeUpdates            Boolean @default(true)
+  weeklyDigest             Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ConsentRecord {
+  id          String   @id @default(cuid())
+  userId      String
+  consentType String
+  granted     Boolean
+  recordedAt  DateTime @default(now())
+  ipAddress   String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consentType])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String
+  action      String
+  targetType  String
+  targetLabel String
+  outcome     String   @default("success")
+  createdAt   DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
